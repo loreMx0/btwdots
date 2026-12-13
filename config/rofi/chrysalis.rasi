@@ -1,0 +1,150 @@
+/* Chrysalis — Borderless Sharp 0px Split-Card Rofi (single centered butterfly, transparent + fast xray blur, wallpaper-synced) */
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "Plus Jakarta Sans 11";
+    border:           0px;
+    border-radius:    0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            740px;
+    height:           440px;
+    border:           0px;
+    border-radius:    0px;
+    background-color: @bg-glass;
+    padding:          0px;
+}
+
+mainbox {
+    orientation:      horizontal;
+    spacing:          12px;
+    padding:          12px;
+    children:         [ left-panel, right-panel ];
+}
+
+/* Exact 1068:1256 ratio: 416px tall panel, 220px wide -> 196x230 inner box (padding 93px 12px) = single butterfly */
+left-panel {
+    orientation:      vertical;
+    expand:           false;
+    width:            220px;
+    padding:          93px 12px;
+    spacing:          0px;
+    border:           0px;
+    border-radius:    0px;
+    background-color: @bg-surface;
+    children:         [ butterfly-frame ];
+}
+
+butterfly-frame {
+    expand:           true;
+    border:           0px;
+    border-radius:    0px;
+    background-color: transparent;
+    background-image: url("~/.config/rofi/butterfly.png", width);
+}
+
+right-panel {
+    orientation:      vertical;
+    expand:           true;
+    spacing:          10px;
+    children:         [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          9px 14px;
+    spacing:          8px;
+    border:           0px;
+    border-radius:    0px;
+    background-color: @bg-surface;
+    children:         [ search-glyph, entry ];
+}
+
+search-glyph {
+    expand:           false;
+    content:          "󰍉";
+    font:             "JetBrainsMono Nerd Font 12";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    expand:           true;
+    placeholder:      "Search applications...";
+    placeholder-color: @fg-dim;
+    text-color:       @fg;
+    font:             "Plus Jakarta Sans 11";
+    vertical-align:   0.5;
+    cursor:           text;
+}
+
+listview {
+    expand:           true;
+    columns:          1;
+    lines:            8;
+    fixed-height:     true;
+    fixed-columns:    true;
+    spacing:          4px;
+    scrollbar:        false;
+    cycle:            true;
+    dynamic:          true;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          8px 12px;
+    spacing:          10px;
+    border:           0px;
+    border-radius:    0px;
+    background-color: transparent;
+    cursor:           pointer;
+    children:         [ element-icon, element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg-muted;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    text-color:       @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-active;
+    text-color:       @secondary;
+}
+
+element selected.active {
+    background-color: @bg-selected;
+    text-color:       @fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-urgent;
+    text-color:       @danger;
+}
+
+element-icon {
+    size:             22px;
+    vertical-align:   0.5;
+    cursor:           inherit;
+}
+
+element-text {
+    font:             "Plus Jakarta Sans 11";
+    vertical-align:   0.5;
+    highlight:        bold;
+    cursor:           inherit;
+}

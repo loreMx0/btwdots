@@ -1,0 +1,100 @@
+/* Iris Waybar — Style: centered (Dynamic Material You 3 colors) */
+@import "colors.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Adwaita Sans", sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    min-height: 0;
+    border: none;
+    border-radius: 0px;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background-color: transparent;
+    color: @fg;
+}
+
+tooltip {
+    background-color: @surface_solid;
+    border: 1px solid @outline_accent;
+    border-radius: 0px;
+    color: @fg;
+}
+
+tooltip label {
+    color: @fg;
+    font-size: 12px;
+    padding: 5px 8px;
+}
+
+#center-bar {
+    background-color: @surface_glass;
+    border: none;
+    padding: 0 8px 0 0;
+}
+
+#workspaces {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0 8px 0 0;
+}
+
+#workspaces button {
+    min-width: 26px;
+    padding: 0 5px;
+    color: @fg_dim;
+    background-color: transparent;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#workspaces button:not(.empty) { color: @fg_muted; }
+#workspaces button:hover { background-color: @surface_hover; color: @fg; }
+#workspaces button.active { background-color: @primary; color: @on_primary; font-weight: 700; }
+#workspaces button.urgent { background-color: @danger; color: @on_danger; }
+
+#clock {
+    background-color: transparent;
+    border: none;
+    color: @fg;
+    padding: 0 8px;
+}
+
+#custom-iat {
+    background-color: transparent;
+    border: none;
+    color: @primary;
+    font-weight: 600;
+    padding: 0 8px;
+}
+
+#pulseaudio,
+#custom-battery-mode,
+#custom-theme,
+#network,
+#tray {
+    background-color: transparent;
+    border: none;
+    font-size: 13px;
+    color: @secondary;
+    padding: 0 8px;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+#pulseaudio:hover,
+#custom-battery-mode:hover,
+#custom-theme:hover,
+#network:hover {
+    color: @fg;
+    background-color: @surface_hover;
+}
+
+#custom-battery-mode.performance { color: @primary; }
+#custom-battery-mode.power-saver { color: @tertiary; }
+#custom-battery-mode.warning { color: @warn; }
+#custom-battery-mode.critical { color: @danger; }
+#pulseaudio.muted, #network.disconnected { color: @danger; }
+#custom-theme { color: @primary; }

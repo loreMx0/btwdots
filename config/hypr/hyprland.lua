@@ -32,7 +32,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal = "kitty"
-local fileManager = "dolphin"
+local fileManager = "luciole"
 local menu = "wofi"
 
 -------------------
@@ -55,6 +55,9 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/lib/xdg-desktop-portal")
 	hl.exec_cmd("hyprpm enable hyprbars")
 	hl.exec_cmd("~/local/bin/waybar-autohide.sh")
+	hl.exec_cmd("hyprctl setcursor SilksongCursor 32")
+	hl.exec_cmd("/home/btw/.local/bin/iat-study-os")
+	hl.exec_cmd("/home/btw/.local/bin/iris-workspace-watcher")
 end)
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -62,12 +65,12 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "32")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
-hl.env("HYPRCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
-hl.env("XCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
+hl.env("HYPRCURSOR_THEME", "SilksongCursor")
+hl.env("XCURSOR_THEME", "SilksongCursor")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -120,6 +123,7 @@ hl.config({
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
+		screen_shader = "/home/btw/.config/hypr/shaders/brightness-boost.glsl",
 
 		shadow = {
 			enabled = true,
@@ -271,6 +275,7 @@ hl.bind(
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.local/bin/nightlight-toggle"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
@@ -382,3 +387,13 @@ hl.window_rule({
 
 -- HyprMod managed settings
 require("hyprland-gui")
+
+-- Rofi launcher blur rules, keybinds & clipboard watcher
+require("rofi")
+
+-- Waybar blur layer rule
+require("waybar")
+
+
+-- Gaming performance rules
+pcall(require, "steam")

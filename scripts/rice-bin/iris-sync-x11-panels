@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+# Sync ~/.config/kitty/chrysalis-colors.conf into Tint2 & LXQt Chrysalis sharp-0px dark theme
+set -euo pipefail
+
+CONF="$HOME/.config/kitty/chrysalis-colors.conf"
+BG="#0e0e0e"
+SURF="#1f2020"
+FG="#e4e2e1"
+MUT="#8c9292"
+ACC="#b9cacc"
+SEL_BG="#334244"
+BRD="#424848"
+RED="#ffb4ab"
+
+if [ -f "$CONF" ]; then
+    get_c() { awk -v k="$1" '$1==k {print $2; exit}' "$CONF"; }
+    v="$(get_c background)";               [ -n "$v" ] && BG="$v"
+    v="$(get_c inactive_tab_background)";  [ -n "$v" ] && SURF="$v"
+    v="$(get_c foreground)";               [ -n "$v" ] && FG="$v"
+    v="$(get_c color8)";                   [ -n "$v" ] && MUT="$v"
+    v="$(get_c cursor)";                   [ -n "$v" ] && ACC="$v"
+    v="$(get_c selection_background)";     [ -n "$v" ] && SEL_BG="$v"
+    v="$(get_c inactive_border_color)";    [ -n "$v" ] && BRD="$v"
+    v="$(get_c color1)";                   [ -n "$v" ] && RED="$v"
+fi
+
+# 1. Update Tint2 colors & hot-reload if running
+TINT2RC="$HOME/.config/tint2/tint2rc"
+if [ -f "$TINT2RC" ]; then
+    python3 - "$TINT2RC" "$BG" "$SURF" "$FG" "$MUT" "$ACC" "$SEL_BG" "$BRD" "$RED" << 'PYEOF'
+import re, sys
+p, bg, surf, fg, mut, acc, sel_bg, brd, red = sys.argv[1:]
+with open(p, "r", encoding="utf-8") as f:
+    s = f.read()
+
+blocks = s.split("# Background ")
+if len(blocks) >= 6:
+    blocks[1] = re.sub(r"background_color = #[0-9a-fA-F]{6}", f"background_color = {bg}", blocks[1], count=1)
+    blocks[1] = re.sub(r"border_color = #[0-9a-fA-F]{6}", f"border_color = {brd}", blocks[1], count=1)
+    blocks[2] = re.sub(r"background_color = #[0-9a-fA-F]{6}", f"background_color = {surf}", blocks[2], count=1)
+    blocks[2] = re.sub(r"border_color = #[0-9a-fA-F]{6}", f"border_color = {brd}", blocks[2], count=1)
+    blocks[3] = re.sub(r"background_color = #[0-9a-fA-F]{6}", f"background_color = {sel_bg}", blocks[3], count=1)
+    blocks[3] = re.sub(r"border_color = #[0-9a-fA-F]{6}", f"border_color = {acc}", blocks[3], count=1)
+    blocks[4] = re.sub(r"background_color = #[0-9a-fA-F]{6}", f"background_color = {red}", blocks[4], count=1)
+    blocks[4] = re.sub(r"border_color = #[0-9a-fA-F]{6}", f"border_color = {red}", blocks[4], count=1)
+    blocks[5] = re.sub(r"background_color = #[0-9a-fA-F]{6}", f"background_color = {bg}", blocks[5], count=1)
+    blocks[5] = re.sub(r"border_color = #[0-9a-fA-F]{6}", f"border_color = {acc}", blocks[5], count=1)
+    s = "# Background ".join(blocks)
+
+s = re.sub(r"taskbar_name_font_color = #[0-9a-fA-F]{6}", f"taskbar_name_font_color = {mut}", s)
+s = re.sub(r"taskbar_name_active_font_color = #[0-9a-fA-F]{6}", f"taskbar_name_active_font_color = {fg}", s)
+s = re.sub(r"task_font_color = #[0-9a-fA-F]{6}", f"task_font_color = {mut}", s)
+s = re.sub(r"task_active_font_color = #[0-9a-fA-F]{6}", f"task_active_font_color = {fg}", s)
+s = re.sub(r"task_urgent_font_color = #[0-9a-fA-F]{6}", f"task_urgent_font_color = {bg}", s)
+s = re.sub(r"battery_font_color = #[0-9a-fA-F]{6}", f"battery_font_color = {acc}", s)
+s = re.sub(r"clock_font_color = #[0-9a-fA-F]{6}", f"clock_font_color = {fg}", s)
+s = re.sub(r"tooltip_font_color = #[0-9a-fA-F]{6}", f"tooltip_font_color = {fg}", s)
+
+with open(p, "w", encoding="utf-8") as f:
+    f.write(s)
+PYEOF
+    pkill -USR1 tint2 2>/dev/null || true
+fi
+
+# 2. Generate sharp-0px Chrysalis LXQt dark theme + butterfly SVG + palette
+THEME_DIR="$HOME/.local/share/lxqt/themes/chrysalis"
+mkdir -p "$THEME_DIR" "$HOME/.config/lxqt"
+
+cat > "$HOME/.config/lxqt/chrysalis-dark.palette" << EOF
+[Palette]
+window_color=${BG}
+window_text_color=${FG}
+base_color=${BG}
+alternate_base_color=${SURF}
+text_color=${FG}
+button_color=${SURF}
+button_text_color=${FG}
+bright_text_color=#ffffff
+highlight_color=${ACC}
+highlighted_text_color=${BG}
+link_color=${ACC}
+link_visited_color=${ACC}
+tooltip_base_color=${SURF}
+tooltip_text_color=${FG}
+placeholder_text_color=${MUT}
+EOF
+
+cat > "$THEME_DIR/butterfly.svg" << EOF
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g fill="${ACC}">
+    <path d="M30 30 C23 14, 6 8, 5 20 C4 30, 15 35, 29 33 Z"/>
+    <path d="M29 35 C18 36, 9 43, 12 52 C15 58, 25 53, 30 41 Z" opacity="0.82"/>
+    <path d="M34 30 C41 14, 58 8, 59 20 C60 30, 49 35, 35 33 Z"/>
+    <path d="M35 35 C46 36, 55 43, 52 52 C49 58, 39 53, 34 41 Z" opacity="0.82"/>
+    <rect x="30.6" y="21" width="2.8" height="25" rx="1.4" fill="${FG}"/>
+    <path d="M31 22 C28 15, 24 12, 21 11" fill="none" stroke="${FG}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M33 22 C36 15, 40 12, 43 11" fill="none" stroke="${FG}" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+</svg>
+EOF
+
+cat > "$THEME_DIR/lxqt-panel.qss" << EOF
+/* Chrysalis Flat Linear LXQt Panel Theme (ui-skill: Inter, 0px corners, 1px borders, no glass) */
+* { font-family: "Inter", sans-serif; font-weight: 500; border-radius: 0px; }
+
+LXQtPanel #BackgroundWidget {
+    background: ${BG};
+    color: ${FG};
+    border-top: 1px solid ${BRD};
+}
+
+QToolButton {
+    background: transparent;
+    color: ${FG};
+    border: none;
+    padding: 2px 6px;
+}
+QToolButton:hover {
+    background: ${SURF};
+    color: ${FG};
+}
+
+QToolTip {
+    background: ${BG};
+    color: ${FG};
+    border: 1px solid ${ACC};
+    padding: 4px 6px;
+}
+
+#MainMenu {
+    background: transparent;
+    color: ${FG};
+    padding: 2px 8px;
+    border: none;
+}
+#MainMenu:hover { background: ${SURF}; border-top: 2px solid ${ACC}; }
+
+#QuickLaunch QToolButton {
+    background: transparent;
+    padding: 2px 7px;
+    margin: 2px 1px;
+}
+#QuickLaunch QToolButton:hover {
+    background: ${SURF};
+    border-top: 2px solid ${ACC};
+}
+
+/* Keep speaker, statusnotifier & tray icons clearly visible on dark bar */
+#Volume QToolButton, #StatusNotifier QToolButton, #Tray {
+    background: ${SURF};
+    color: ${FG};
+    padding: 2px 6px;
+    margin: 3px 2px;
+    border: 1px solid ${BRD};
+}
+#Volume QToolButton:hover, #StatusNotifier QToolButton:hover {
+    background: ${SEL_BG};
+    border-color: ${ACC};
+}
+
+QMenu {
+    background: ${BG};
+    color: ${FG};
+    border: 1px solid ${BRD};
+}
+QMenu::item { padding: 6px 20px; }
+QMenu::item:selected { background: ${SEL_BG}; color: ${FG}; border-left: 2px solid ${ACC}; }
+
+#TaskBar QToolButton {
+    background: ${SURF};
+    color: ${MUT};
+    border: none;
+    padding: 0px 8px;
+    margin: 3px 2px;
+}
+#TaskBar QToolButton:on, #TaskBar QToolButton:checked {
+    background: ${SEL_BG};
+    color: ${FG};
+    border-top: 2px solid ${ACC};
+}
+#TaskBar QToolButton[urgent="true"] {
+    background: ${RED};
+    color: ${BG};
+}
+
+#WorldClock, #WorldClock QLabel, #Clock, #Clock QLabel {
+    color: ${FG};
+    font-weight: bold;
+    padding: 0px 8px;
+}
+EOF
+
+cat > "$THEME_DIR/lxqt-runner.qss" << EOF
+* { border-radius: 0px; }
+#panel { background: ${BG}; border: 1px solid ${ACC}; }
+#commandEd { background: ${SURF}; color: ${FG}; border: 1px solid ${BRD}; padding: 6px; selection-background-color: ${ACC}; selection-color: ${BG}; }
+#commandList { background: ${BG}; color: ${FG}; border: none; selection-background-color: ${SEL_BG}; selection-color: ${FG}; }
+EOF
+
+cat > "$THEME_DIR/lxqt-notificationd.qss" << EOF
+* { border-radius: 0px; }
+Notification { background: ${BG}; color: ${FG}; border: 1px solid ${ACC}; }
+#appLabel { color: ${ACC}; font-weight: bold; }
+#summaryLabel { color: ${FG}; font-weight: bold; }
+#bodyLabel { color: ${MUT}; }
+EOF
+
+# 3. Generate bright, high-contrast bar butterfly icon synced to Chrysalis accent
+if [ -f "$HOME/.config/fastfetch/butterfly.png" ]; then
+    mkdir -p "$HOME/.local/share/icons"
+    python3 - "$HOME/.config/fastfetch/butterfly.png" "$HOME/.local/share/icons/iris-butterfly-bar.png" "$ACC" << 'PYEOF' 2>/dev/null || true
+import sys
+from PIL import Image, ImageFilter
+
+src, dst, acc_hex = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
+ar, ag, ab = int(acc_hex[0:2], 16), int(acc_hex[2:4], 16), int(acc_hex[4:6], 16)
+# Bright luminous tint (65% accent + 35% white) for crisp visibility on dark bar
+tr = min(255, int(ar * 0.65 + 255 * 0.35))
+tg = min(255, int(ag * 0.65 + 255 * 0.35))
+tb = min(255, int(ab * 0.65 + 255 * 0.35))
+
+im = Image.open(src).convert("RGBA")
+bbox = im.getbbox()
+if bbox:
+    im = im.crop(bbox)
+
+# Thicken fine line-art alpha before downscaling so strokes stay crisp at 20px
+alpha = im.getchannel("A").filter(ImageFilter.MaxFilter(7))
+im.putalpha(alpha)
+
+# Fit into 64x64 square with small 2px margin
+im.thumbnail((60, 60), Image.Resampling.LANCZOS)
+canvas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+canvas.paste(im, ((64 - im.width) // 2, (64 - im.height) // 2), im)
+
+a_band = canvas.getchannel("A").point(lambda a: 0 if a < 18 else min(255, int(((a / 255.0) ** 0.5) * 255)))
+out = Image.new("RGBA", (64, 64), (tr, tg, tb, 255))
+out.putalpha(a_band)
+out.save(dst)
+PYEOF
+fi

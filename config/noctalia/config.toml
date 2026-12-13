@@ -1,0 +1,38 @@
+# Noctalia v5 configuration (optimized for low-RAM / Intel HD 500, sharp 0px flat style)
+# GUI overrides persist in ~/.local/state/noctalia/settings.toml
+
+[theme]
+mode = "dark"
+
+[shell]
+niri_overview_type_to_launch_enabled = true
+niri_overview_close_on_launch_enabled = true
+corner_radius_scale = 0.0
+popup_shadows = false
+polkit_agent = true
+
+[shell.panel]
+shadow = false
+
+[shell.animation]
+enabled = false
+
+[bar.default]
+position = "top"
+enabled = true
+reserve_space = true
+thickness = 28
+background_opacity = 1.0
+compositor_blur = false
+border_width = 1.0
+shadow = false
+contact_shadow = false
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0

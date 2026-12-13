@@ -6,10 +6,14 @@ hl.config({
         enabled = false,
     },
     decoration = {
+        active_opacity = 0.95,
         blur = {
-            enabled = false,
+            enabled = true,
+            passes = 4,
+            size = 15,
+            vibrancy = 0.18,
         },
-        inactive_opacity = 0.95,
+        inactive_opacity = 0.9,
         rounding = 0,
         shadow = {
             enabled = false,
@@ -19,12 +23,12 @@ hl.config({
         border_size = 0,
         col = {
             active_border = {
-                colors = {"rgba(ffffffff)"},
-                angle = 33,
+                colors = {"rgba(c0c8c4f2)", "rgba(d7c2c0e0)"},
+                angle = 45,
             },
         },
-        gaps_in = 1,
-        gaps_out = 1,
+        gaps_in = 0,
+        gaps_out = 0,
     },
 })
 
@@ -42,9 +46,11 @@ hl.monitor({
 hl.unbind("SUPER + Return")
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
 hl.unbind("SUPER + E")
-hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("nautilus"))
+hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("luciole"))
 hl.unbind("SUPER + R")
-hl.bind("SUPER + space", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh"))
+hl.bind("SUPER + space", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle hub"))
+hl.unbind("SUPER + ALT + space")
+hl.bind("SUPER + ALT + space", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle apps"))
 hl.unbind("SUPER + C")
 hl.bind("SUPER + W", hl.dsp.window.close())
 hl.unbind("SUPER + V")
@@ -52,26 +58,28 @@ hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
 hl.unbind("SUPER + SHIFT + B")
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("helium-browser"))
 hl.unbind("SUPER + CTRL + space")
-hl.bind("SUPER + CTRL + space", hl.dsp.exec_raw("~/.local/bin/wallpaper-select"))
+hl.bind("SUPER + CTRL + space", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle wallpaper"))
 hl.unbind("SUPER + Q")
 hl.bind("SUPER + Q", hl.dsp.exec_raw("kitty -e wiremix"))
 hl.unbind("SUPER + SHIFT + space")
 hl.bind("SUPER + SHIFT + space", hl.dsp.exec_cmd("pgrep -x waybar > /dev/null && pkill -x waybar || waybar"))
 hl.unbind("SUPER + CTRL + E")
 hl.bind("SUPER + CTRL + E", hl.dsp.exec_cmd("rofi -show emoji -theme ~/.config/rofi/catppuccin-mocha.rasi -modi emoji -emoji-format \"{emoji} {name}\""))
-hl.unbind("SUPER + SHIFT + Right")
+hl.unbind("SUPER + SHIFT + right")
 hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ direction = "right" }))
 hl.unbind("SUPER + SHIFT + Up")
 hl.bind("SUPER + SHIFT + Up", hl.dsp.window.move({ direction = "up" }))
 hl.unbind("SUPER + SHIFT + Down")
 hl.bind("SUPER + SHIFT + Down", hl.dsp.window.move({ direction = "down" }))
-hl.unbind("SUPER + SHIFT + Left")
+hl.unbind("SUPER + SHIFT + left")
 hl.bind("SUPER + SHIFT + Left", hl.dsp.window.move({ direction = "left" }))
 hl.unbind("SUPER + I")
-hl.bind("SUPER + I", hl.dsp.exec_raw("~/.config/rofi/scripts/pacman-installer.sh"))
+hl.bind("SUPER + I", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle install"))
+hl.unbind("SUPER + SHIFT + T")
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("chrysalis-tg-lectures"))
 
 -- Autostart
 hl.on("hyprland.start", function()
-    hl.exec_cmd("exec-once = ~/.local/bin/wallpaper-restore")
+    hl.exec_cmd("~/.local/bin/wallpaper-restore")
     hl.exec_cmd("waybar &")
 end)

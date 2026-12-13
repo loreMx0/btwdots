@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SHADERS="$HOME/.config/hypr/shaders"
+LUA="$HOME/.config/hypr/hyprland.lua"
+STATE_DIR="$HOME/.cache/iris-display"
+mkdir -p "$STATE_DIR"
+NL_FLAG="$STATE_DIR/nightlight"
+BR_FLAG="$STATE_DIR/bright"
+
+# Default brightness boost is ON if flag not yet written
+[ -f "$BR_FLAG" ] || echo "1" > "$BR_FLAG"
+CUR_NL="$(cat "$NL_FLAG" 2>/dev/null || echo 0)"
+CUR_BR="$(cat "$BR_FLAG" 2>/dev/null || echo 1)"
+
+if [ "$CUR_NL" = "1" ]; then
+    NEW_NL="0"
+else
+    NEW_NL="1"
+fi
+echo "$NEW_NL" > "$NL_FLAG"
+
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || pgrep -x Hyprland >/dev/null 2>&1; then
+    if [ "$NEW_NL" = "1" ] && [ "$CUR_BR" = "1" ]; then
+        TARGET="$SHADERS/nightlight-bright.glsl"
+    elif [ "$NEW_NL" = "1" ]; then
+        TARGET="$SHADERS/nightlight.glsl"
+    elif [ "$CUR_BR" = "1" ]; then
+        TARGET="$SHADERS/brightness-boost.glsl"
+    else
+        TARGET=""
+    fi
+    python3 - "$LUA" "$TARGET" << 'PYEOF'
+import re, sys
+p, target = sys.argv[1], sys.argv[2]
+s = open(p, encoding="utf-8").read()
+s = re.sub(r'screen_shader\s*=\s*"[^"]*"', f'screen_shader = "{target}"', s, count=1)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+    hyprctl reload >/dev/null 2>&1 || true
+elif [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
+    if [ "$NEW_NL" = "1" ] && [ "$CUR_BR" = "1" ]; then
+        xrandr --output eDP-1 --gamma 1.25:1.08:0.84 --brightness 1.05
+    elif [ "$NEW_NL" = "1" ]; then
+        xrandr --output eDP-1 --gamma 1.0:0.86:0.66 --brightness 1.0
+    elif [ "$CUR_BR" = "1" ]; then
+        xrandr --output eDP-1 --gamma 1.25:1.25:1.25 --brightness 1.05
+    else
+        xrandr --output eDP-1 --gamma 1.0:1.0:1.0 --brightness 1.0
+    fi
+fi
+
+if command -v notify-send >/dev/null 2>&1; then
+    if [ "$NEW_NL" = "1" ]; then
+        notify-send -u low -t 1800 "Night Light" "Enabled (Warm 3800K)"
+    else
+        notify-send -u low -t 1800 "Night Light" "Disabled"
+    fi
+fi

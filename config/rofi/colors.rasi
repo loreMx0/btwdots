@@ -1,0 +1,25 @@
+/* Chrysalis Rofi Colors — Auto-generated from watersplash.jpg (dark) */
+* {
+    bg-glass:         rgba ( 11, 15, 18, 86 % );
+    bg-panel:         rgba ( 24, 28, 32, 74 % );
+    bg-surface:       rgba ( 28, 32, 36, 88 % );
+    bg-elevated:      rgba ( 39, 42, 46, 94 % );
+    bg-selected:      rgba ( 152, 204, 249, 24 % );
+    bg-active:        rgba ( 184, 200, 218, 22 % );
+    bg-urgent:        rgba ( 255, 180, 171, 22 % );
+
+    fg:               #e0e2e8;
+    fg-muted:         #c2c7ce;
+    fg-dim:           #8c9198;
+
+    accent:           #98ccf9;
+    accent-fg:        #003351;
+    accent-soft:      rgba ( 152, 204, 249, 18 % );
+    secondary:        #b8c8da;
+    tertiary:         #d1bfe7;
+    danger:           #ffb4ab;
+
+    border-outer:     rgba ( 152, 204, 249, 45 % );
+    border-subtle:    rgba ( 66, 71, 78, 68 % );
+    border-selected:  #98ccf9;
+}

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# One-command restore script: reverts ~/.config back to the backed-up Chrysalis rice (2026-12-12)
+set -euo pipefail
+
+BACKUP_DIR="$HOME/.local/share/rice-backups/chrysalis-2026-12-12"
+if [[ ! -d "$BACKUP_DIR/config" ]]; then
+    echo "Backup not found at $BACKUP_DIR/config" >&2
+    exit 1
+fi
+
+echo "Restoring Chrysalis rice from $BACKUP_DIR..."
+for dir in hypr waybar rofi kitty mako fastfetch cava gtk-3.0 gtk-4.0; do
+    if [[ -d "$BACKUP_DIR/config/$dir" ]]; then
+        rm -rf "$HOME/.config/$dir"
+        cp -a "$BACKUP_DIR/config/$dir" "$HOME/.config/$dir"
+    fi
+done
+
+# Stop cozy-rice services & ambient rain cleanly
+if [[ -f "$HOME/.cache/cozy/rain.pid" ]]; then
+    kill "$(cat "$HOME/.cache/cozy/rain.pid" 2>/dev/null)" 2>/dev/null || true
+fi
+pkill -f "anoisesrc=color=brown" 2>/dev/null || true
+pkill -x mpd-mpris 2>/dev/null || true
+pkill -x mpd 2>/dev/null || true
+rm -f "$HOME/.cache/cozy/active" "$HOME/.cache/cozy/rain.pid" "${XDG_RUNTIME_DIR:-/tmp}/cozy-focus-mode"
+
+# Reload desktop components cleanly (detached via setsid)
+pkill -x waybar 2>/dev/null || true
+pkill -x mako 2>/dev/null || true
+sleep 0.3
+if command -v hyprctl >/dev/null 2>&1; then
+    hyprctl reload >/dev/null 2>&1 || true
+fi
+setsid -f waybar >/dev/null 2>&1
+setsid -f mako >/dev/null 2>&1
+if [[ -x "$HOME/.local/bin/wallpaper-restore" ]]; then
+    setsid -f "$HOME/.local/bin/wallpaper-restore" >/dev/null 2>&1
+fi
+
+echo "Done! Your original Chrysalis rice has been restored."

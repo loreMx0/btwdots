@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Chrysalis Screenshot — Auto-works on Wayland (Hyprland/Niri) & X11 (LXQt/Openbox)
+set -uo pipefail
+
+MODE="${1:-region}"
+OUT_DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$OUT_DIR"
+FILE="$OUT_DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v grim >/dev/null 2>&1; then
+    if [ "$MODE" = "full" ]; then
+        grim "$FILE" || exit 1
+    else
+        GEOM="$(slurp -d -b '#00000066' -c '#ffffffcc' -w 1 2>/dev/null)" || exit 0
+        [ -n "$GEOM" ] || exit 0
+        grim -g "$GEOM" "$FILE" || exit 1
+    fi
+    wl-copy --type image/png < "$FILE" 2>/dev/null || true
+else
+    # X11 (LXQt / Openbox) using ImageMagick import (or maim if installed) + xclip
+    if command -v maim >/dev/null 2>&1; then
+        if [ "$MODE" = "full" ]; then
+            maim "$FILE" || exit 1
+        else
+            maim -s "$FILE" || exit 0
+        fi
+    elif command -v import >/dev/null 2>&1; then
+        if [ "$MODE" = "full" ]; then
+            import -window root "$FILE" || exit 1
+        else
+            import "$FILE" || exit 0
+        fi
+    else
+        notify-send -u critical -a "Chrysalis" "Screenshot Failed" "Install maim or imagemagick" 2>/dev/null || true
+        exit 1
+    fi
+    [ -s "$FILE" ] || exit 0
+    command -v xclip >/dev/null 2>&1 && xclip -selection clipboard -t image/png -i "$FILE" 2>/dev/null || true
+fi
+
+command -v notify-send >/dev/null 2>&1 && \
+    notify-send -a "Chrysalis" -i "$FILE" "Screenshot Copied" "Saved to ~/Pictures/Screenshots/$(basename "$FILE")" || true

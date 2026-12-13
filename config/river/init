@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Chrysalis River Config — 1:1 with Hyprland (0px corners, 0 gaps, 0 borders, Rofi, Waybar, Dynamic Themes)
+
+# ── Environment & Cursor ──
+export XDG_CURRENT_DESKTOP="river"
+export XDG_SESSION_TYPE="wayland"
+export XCURSOR_THEME="SilksongCursor"
+export XCURSOR_SIZE="32"
+
+riverctl xcursor-theme SilksongCursor 32
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river XCURSOR_THEME XCURSOR_SIZE >/dev/null 2>&1 || true
+
+# ── Display Scaling (matches Hyprland eDP-1 1920x1080@60.01Hz scale 1.2) ──
+if command -v wlr-randr >/dev/null 2>&1; then
+    wlr-randr --output eDP-1 --mode 1920x1080@60.01Hz --scale 1.2 >/dev/null 2>&1 || \
+    wlr-randr --output eDP-1 --scale 1.2 >/dev/null 2>&1 || true
+fi
+
+# ── Look & Feel (strictly 0px sharp corners, 0 gaps, 0 borders) ──
+riverctl border-width 0
+riverctl focus-follows-cursor normal
+riverctl set-cursor-warp disabled
+riverctl set-repeat 50 300
+
+# Apply dynamic Chrysalis theme colors if generated
+[ -f "$HOME/.config/river/colors.sh" ] && source "$HOME/.config/river/colors.sh"
+
+# ── Input (Keyboard & Touchpad) ──
+riverctl keyboard-layout us
+for pad in $(riverctl list-inputs | awk '/touchpad|Touchpad/ {print $1}'); do
+    riverctl input "$pad" natural-scroll disabled
+    riverctl input "$pad" tap enabled
+done
+
+# ── Window Rules ──
+riverctl rule-add -app-id 'float*' float
+riverctl rule-add -title 'Audio Mixer' float
+riverctl rule-add -title 'Network Manager' float
+
+# ── Core App & Window Keybinds (matching Hyprland) ──
+riverctl map normal Super Return spawn "kitty"
+riverctl map normal Super Q spawn "kitty -e wiremix"
+riverctl map normal Super+Shift F spawn "nautilus"
+riverctl map normal Super+Shift B spawn "helium-browser"
+
+riverctl map normal Super W close
+riverctl map normal Super T toggle-float
+riverctl map normal Super F toggle-fullscreen
+riverctl map normal Super+Shift Return zoom
+riverctl map normal Super M exit
+
+# ── Rofi, Screenshots, Clipboard & Dynamic Themes ──
+riverctl map normal Super Space spawn "$HOME/.config/rofi/scripts/chrysalis-launcher.sh drun"
+riverctl map normal Super+Alt Space spawn "$HOME/.config/rofi/scripts/chrysalis-launcher.sh window"
+riverctl map normal Super+Control Space spawn "$HOME/.config/rofi/scripts/chrysalis-wallpaper.sh"
+riverctl map normal Super+Shift W spawn "$HOME/.local/bin/theme-sync --random"
+riverctl map normal Super+Shift Space spawn "sh -c 'pgrep -x waybar >/dev/null && pkill -x waybar || waybar -c $HOME/.config/waybar/river-config.jsonc'"
+riverctl map normal Super L spawn "sh -c '$HOME/.config/hypr/scripts/chrysalis-lock.sh || swaylock'"
+riverctl map normal Super I spawn "$HOME/.config/rofi/scripts/chrysalis-launcher.sh Install"
+riverctl map normal Super S spawn "$HOME/.local/bin/chrysalis-screenshot region"
+riverctl map normal Super+Shift S spawn "$HOME/.local/bin/chrysalis-screenshot full"
+riverctl map normal Super V spawn "$HOME/.config/rofi/scripts/chrysalis-clipboard.sh"
+riverctl map normal Super Escape spawn "$HOME/.config/rofi/scripts/chrysalis-power.sh"
+riverctl map normal Super+Control E spawn "rofi -show emoji -theme $HOME/.config/rofi/chrysalis.rasi -modi emoji -emoji-format '{emoji} {name}'"
+
+# ── Focus & Window Movement ──
+riverctl map normal Super Left focus-view left
+riverctl map normal Super Right focus-view right
+riverctl map normal Super Up focus-view up
+riverctl map normal Super Down focus-view down
+
+riverctl map normal Super+Shift Left swap left
+riverctl map normal Super+Shift Right swap right
+riverctl map normal Super+Shift Up swap up
+riverctl map normal Super+Shift Down swap down
+
+riverctl map normal Super J focus-view next
+riverctl map normal Super K focus-view previous
+
+# ── Layout Controls (rivertile) ──
+riverctl map normal Super Minus send-layout-cmd rivertile "main-ratio -0.05"
+riverctl map normal Super Equal send-layout-cmd rivertile "main-ratio +0.05"
+riverctl map normal Super+Shift Equal send-layout-cmd rivertile "main-count +1"
+riverctl map normal Super+Shift Minus send-layout-cmd rivertile "main-count -1"
+
+# ── Mouse Bindings ──
+riverctl map-pointer normal Super BTN_LEFT move-view
+riverctl map-pointer normal Super BTN_RIGHT resize-view
+
+# ── Tags 1-9 (Workspaces) ──
+for i in $(seq 1 9); do
+    tags=$((1 << (i - 1)))
+    riverctl map normal Super "$i" set-focused-tags "$tags"
+    riverctl map normal Super+Shift "$i" set-view-tags "$tags"
+    riverctl map normal Super+Control "$i" toggle-focused-tags "$tags"
+    riverctl map normal Super+Shift+Control "$i" toggle-view-tags "$tags"
+done
+
+# View / tag all workspaces on Super + 0
+all_tags=$(((1 << 32) - 1))
+riverctl map normal Super 0 set-focused-tags "$all_tags"
+riverctl map normal Super+Shift 0 set-view-tags "$all_tags"
+
+# ── Media, Volume & Brightness Keys (normal + locked) ──
+for mode in normal locked; do
+    riverctl map -repeat "$mode" None XF86AudioRaiseVolume spawn "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
+    riverctl map -repeat "$mode" None XF86AudioLowerVolume spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+    riverctl map "$mode" None XF86AudioMute spawn "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    riverctl map "$mode" None XF86AudioMicMute spawn "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+    riverctl map -repeat "$mode" None XF86MonBrightnessUp spawn "brightnessctl -e4 -n2 set 5%+"
+    riverctl map -repeat "$mode" None XF86MonBrightnessDown spawn "brightnessctl -e4 -n2 set 5%-"
+    riverctl map "$mode" None XF86AudioNext spawn "playerctl next"
+    riverctl map "$mode" None XF86AudioPrev spawn "playerctl previous"
+    riverctl map "$mode" None XF86AudioPlay spawn "playerctl play-pause"
+    riverctl map "$mode" None XF86AudioPause spawn "playerctl play-pause"
+done
+
+# ── Default Layout Generator (0px padding / 0px gaps) ──
+riverctl default-layout rivertile
+riverctl spawn "rivertile -view-padding 0 -outer-padding 0 -main-ratio 0.55"
+
+# ── Autostart ──
+riverctl spawn "$HOME/.local/bin/wallpaper-restore"
+riverctl spawn "sh -c 'pkill -x waybar >/dev/null 2>&1 || true; exec waybar -c $HOME/.config/waybar/river-config.jsonc'"
+riverctl spawn "sh -c 'pgrep -x mako >/dev/null || exec mako'"
+riverctl spawn "sh -c 'pgrep -f \"wl-paste --type text\" >/dev/null || exec wl-paste --type text --watch cliphist store'"
+riverctl spawn "sh -c 'pgrep -f \"wl-paste --type image\" >/dev/null || exec wl-paste --type image --watch cliphist store'"
+riverctl spawn "$HOME/.local/bin/theme-watcher"
+riverctl spawn "$HOME/.local/bin/iat-study-os"

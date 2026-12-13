@@ -4,9 +4,6 @@ cbonsai
 helium-browser-bin
 hyprmod
 localsend-bin
-mpvpaper
 mtkclient-git
-nitrogen
 papirus-folders
-uabea-next-git
 yay

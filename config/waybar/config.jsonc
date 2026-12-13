@@ -1,0 +1,85 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "margin-top": 0,
+    "spacing": 0,
+    "reload_style_on_change": true,
+    "modules-left": [],
+    "modules-center": ["group/center-bar"],
+    "modules-right": [],
+    "group/center-bar": {
+        "orientation": "horizontal",
+        "modules": [
+            "hyprland/workspaces",
+            "clock",
+            "custom/iat",
+            "pulseaudio",
+            "custom/battery-mode",
+            "custom/theme",
+            "network",
+            "tray"
+        ]
+    },
+"hyprland/workspaces": {
+        "format": "{name}",
+        "disable-scroll": false,
+        "all-outputs": false,
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch workspace e+1",
+        "on-scroll-down": "hyprctl dispatch workspace e-1",
+        "persistent-workspaces": { "*": 4 },
+        "show-special": true,
+        "special-visible-only": true
+    },
+    "clock": {
+        "interval": 1,
+        "format": "{:%I:%M:%S %p  %A %d/%m/%Y}",
+        "format-alt": "{:%H:%M  %a %d %b}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    },
+    "custom/iat": {
+        "exec": "~/.config/waybar/scripts/iat-countdown.sh",
+        "return-type": "json",
+        "interval": 3600
+    },
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{icon}",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "tooltip-format": "{desc}\nVolume: {volume}%",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "kitty --title 'Audio Mixer' -e wiremix"
+    },
+    "custom/battery-mode": {
+        "exec": "~/.config/waybar/scripts/power-profile.sh",
+        "return-type": "json",
+        "interval": 15,
+        "signal": 8,
+        "on-click-right": "~/.config/waybar/scripts/power-profile.sh --cycle"
+    },
+    "custom/theme": {
+        "exec": "~/.local/bin/theme-sync --status-json",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 9,
+        "on-click": "~/.local/bin/theme-sync --random",
+        "on-click-right": "~/.config/rofi/scripts/chrysalis-wallpaper.sh",
+        "on-click-middle": "~/.local/bin/theme-sync --mode toggle"
+    },
+    "network": {
+        "interval": 5,
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
+        "tooltip-format-disconnected": "Offline",
+        "on-click-right": "kitty --title 'Network Manager' -e nmtui"
+    },
+    "tray": {
+        "icon-size": 13,
+        "spacing": 6
+    }
+}

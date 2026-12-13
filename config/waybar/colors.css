@@ -1,0 +1,22 @@
+/* Chrysalis Waybar Colors — Auto-generated from watersplash.jpg (dark) */
+@define-color surface_glass rgba(11, 15, 18, 0.80);
+@define-color surface_pill rgba(28, 32, 36, 0.64);
+@define-color surface_hover rgba(39, 42, 46, 0.88);
+@define-color surface_solid #1c2024;
+
+@define-color fg #e0e2e8;
+@define-color fg_muted #c2c7ce;
+@define-color fg_dim #8c9198;
+
+@define-color primary #98ccf9;
+@define-color on_primary #003351;
+@define-color primary_soft rgba(152, 204, 249, 0.18);
+@define-color secondary #b8c8da;
+@define-color tertiary #d1bfe7;
+@define-color warn #e8b96b;
+@define-color danger #ffb4ab;
+@define-color on_danger #690005;
+@define-color danger_soft rgba(255, 180, 171, 0.22);
+
+@define-color outline_accent rgba(152, 204, 249, 0.48);
+@define-color outline_subtle rgba(66, 71, 78, 0.60);
